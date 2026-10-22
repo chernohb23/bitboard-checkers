@@ -104,14 +104,14 @@ public class Board {
                                 capturePiece(pos, pos1);                      // if capture can be made, then capture will be made
                             }
                             if(checkKing(pos)){                                                               // checks if the piece moving is a king piece
-                                int intdecimal = bitboard3;        // if the piece moving is a king, the move will be reflected on the king board for tracking
-                                int clear = Utility.clearBit(intdecimal, pos);
-                                bitboard3 = Utility.setBit(clear, pos1);
+                                // if the piece moving is a king, the move will be reflected on the king board for tracking
+                                bitboard3 = Utility.clearBit(bitboard3, pos);
+                                bitboard3 = Utility.setBit(bitboard3, pos1);
                             }
-                            int intdecimal = bitboard2;         // regardless of whether the piece is a king, the player 1 and player 2 boards will be modified to reflect the move
-                            int clear = Utility.clearBit(intdecimal, pos);                              // clear the initiate position
+                            // regardless of whether the piece is a king, the player 1 and player 2 boards will be modified to reflect the move
+                            bitboard2 = Utility.clearBit(bitboard2, pos);                              // clear the initiate position
                             // set the new position that the piece is moving to
-                            bitboard2 = Utility.setBit(clear, pos1);
+                            bitboard2 = Utility.setBit(bitboard2, pos1);
 
                             potentialKing(pos1);                    // checks if the position that the piece has just moved to would turn the piece into a king piece
                             updateGameState();               // updates the board and checks for game ending conditions
@@ -142,13 +142,11 @@ public class Board {
                                 }
                             }
                             if(checkKing(pos)){
-                                int intdecimal = bitboard3;
-                                int clear = Utility.clearBit(intdecimal, pos);
-                                bitboard3 = Utility.setBit(clear, pos1);
+                                bitboard3 = Utility.clearBit(bitboard3, pos);
+                                bitboard3 = Utility.setBit(bitboard3, pos1);
                             }
-                            int intdecimal = bitboard1;
-                            int clear = Utility.clearBit(intdecimal, pos);
-                            bitboard1 = Utility.setBit(clear, pos1);
+                            bitboard1 = Utility.clearBit(bitboard1, pos);
+                            bitboard1 = Utility.setBit(bitboard1, pos1);
 
                             potentialKing(pos1);
                             updateGameState();
@@ -409,8 +407,7 @@ public class Board {
                     sub = 5;
                 }
                 int pos3 = Utility.bitAddition(pos1, sub);                                        // once sub is set, it is implemented in the "clearing bit" process, which is similar to the process in the movePiece method, the difference being we're not setting bits, only clearing
-                int intdecimal = bitboard2;
-                bitboard2 = Utility.clearBit(intdecimal, pos3);                            // the opponent's bitboard is modified
+                bitboard2 = Utility.clearBit(bitboard2, pos3);                            // the opponent's bitboard is modified
                 updateGameState();                         // once the capture is finished, the game's state is updated
             }
             else{                        // same stuff but for player2's kings
@@ -433,8 +430,7 @@ public class Board {
                     sub = 5;
                 }
                 int pos3 = Utility.bitAddition(pos1, sub);
-                int intdecimal = bitboard1;
-                bitboard1 = Utility.clearBit(intdecimal, pos3);
+                bitboard1 = Utility.clearBit(bitboard1, pos3);
                 updateGameState();
             }
         }
@@ -449,8 +445,7 @@ public class Board {
                 sub = 5;
             }
             int pos3 = Utility.bitSubtraction(pos1, sub);
-            int intdecimal = bitboard2;
-            bitboard2 = Utility.clearBit(intdecimal, pos3);
+            bitboard2 = Utility.clearBit(bitboard2, pos3);
             updateGameState();
         }
         else{                                // player2's capture
@@ -464,24 +459,19 @@ public class Board {
                sub = 5;
             }
             int pos3 = Utility.bitAddition(pos1, sub);
-            int intdecimal = bitboard1;
-            bitboard1 = Utility.clearBit(intdecimal, pos3);
+            bitboard1 = Utility.clearBit(bitboard1, pos3);
             updateGameState();
         }
     }
     public void potentialKing (int pos1){                     // this method turns a normal piece into a king once it reaches its opponent's back-line
         if (Objects.equals(turn, "player1")){
             if(pos1 == 28 || pos1 == 29 || pos1 == 30 || pos1 == 31){                    // these are player2's back-line positions, so if that's where player1's piece is heading (checked with pos1, the destination position value) then it will become king
-                int intdecimal = bitboard3;
-                int set = Utility.setBit(intdecimal, pos1);                                  // modifying the bit position in the king bitboard to distinguish and keep track of king pieces
-                bitboard3 = set;
+                bitboard3 = Utility.setBit(bitboard3, pos1);                // modifying the bit position in the king bitboard to distinguish and keep track of king pieces
             }
         }
         else{
             if(pos1 == 0 || pos1 == 1 || pos1 == 2 || pos1 == 3){                      // these are player1's back-line positions, so if that's where player2's piece is heading (checked with pos1, the destination position value) then it will become king
-                int intdecimal = bitboard3;
-                int set = Utility.setBit(intdecimal, pos1);                                    // modifying the bit position in the king bitboard to distinguish and keep track of king pieces
-                bitboard3 = set;
+                bitboard3 = Utility.setBit(bitboard3, pos1);             // modifying the bit position in the king bitboard to distinguish and keep track of king pieces
             }
         }
     }
