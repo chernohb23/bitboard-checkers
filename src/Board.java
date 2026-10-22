@@ -2,9 +2,9 @@ import java.util.Objects;
 
 public class Board {
     char[][] board = new char[8][8];     // array that holds the board
-    String bitboard1;                            // player 1's bitboard
-    String bitboard2;                          // player 2's bitboard
-    String bitboard3;                               // bitboard to handle kings
+    int bitboard1;                            // player 1's bitboard
+    int bitboard2;                          // player 2's bitboard
+    int bitboard3;                               // bitboard to handle kings
     String turn;                       // variable that tracks turns
     int row1;
     int column1;
@@ -12,9 +12,9 @@ public class Board {
     int column2;
     boolean finished = false;                  // variable that determines when or not the game is finished
     public Board(){                                             // constructor, basically the "InitializeBoard" method, sets the board up
-        bitboard1 = "00000000000000000000111111111111";
-        bitboard2 = "11111111111100000000000000000000";
-        bitboard3 = "00000000000000000000000000000000";
+        bitboard1 = 0b00000000000000000000111111111111;
+        bitboard2 = 0b11111111111100000000000000000000;
+        bitboard3 = 0b00000000000000000000000000000000;
         turn = "player1";
         updateGameState();
     }
@@ -88,10 +88,10 @@ public class Board {
         else{
             int pos = Utility.getBitPosition(row1, column1);                              // pos is the initial position of the piece
             int pos1 = Utility.getBitPosition(row2, column2);                         // pos1 is the destination position that the piece is trying to move to
-            char check;                                                            // same exact stuff but for player 1
+            int check;                                                            // same exact stuff but for player 1
             if(Objects.equals(turn, "player2")){                                    // checks if the piece chosen belongs to the player
-                check = bitboard2.charAt(Utility.bitSubtraction(31, pos));
-                if (check == '1') {
+                check = Utility.getBit(bitboard2, pos);
+                if (check == 1) {
                     if(board[row2][column2] == '1'){                                                         // checks if there's already a piece there, if not, prints message below
                         System.out.println("There is already a piece where you want to move.");
                     }
@@ -104,15 +104,14 @@ public class Board {
                                 capturePiece(pos, pos1);                      // if capture can be made, then capture will be made
                             }
                             if(checkKing(pos)){                                                               // checks if the piece moving is a king piece
-                                int intdecimal = Integer.parseInt(Utility.toDecimalString(bitboard3));        // if the piece moving is a king, the move will be reflected on the king board for tracking
-                                    int clear = Utility.clearBit(intdecimal, pos);
-                                    int set = Utility.setBit(clear, pos1);
-                                    bitboard3 = Utility.toBinaryString(set);
+                                int intdecimal = bitboard3;        // if the piece moving is a king, the move will be reflected on the king board for tracking
+                                int clear = Utility.clearBit(intdecimal, pos);
+                                bitboard3 = Utility.setBit(clear, pos1);
                             }
-                            int intdecimal = Integer.parseInt(Utility.toDecimalString(bitboard2));         // regardless of whether the piece is a king, the player 1 and player 2 boards will be modified to reflect the move
+                            int intdecimal = bitboard2;         // regardless of whether the piece is a king, the player 1 and player 2 boards will be modified to reflect the move
                             int clear = Utility.clearBit(intdecimal, pos);                              // clear the initiate position
-                            int set = Utility.setBit(clear, pos1);                                        // set the new position that the piece is moving to
-                            bitboard2 = Utility.toBinaryString(set);
+                            // set the new position that the piece is moving to
+                            bitboard2 = Utility.setBit(clear, pos1);
 
                             potentialKing(pos1);                    // checks if the position that the piece has just moved to would turn the piece into a king piece
                             updateGameState();               // updates the board and checks for game ending conditions
@@ -127,8 +126,8 @@ public class Board {
                 }
             }
             else{                                                                                      // same stuff but for player 1
-                check = bitboard1.charAt(Utility.bitSubtraction(31, pos));
-                if (check == '1') {
+                check = Utility.getBit(bitboard1, pos);
+                if (check == 1) {
                     if(board[row2][column2] == '1'){
                         System.out.println("There is already a piece where you want to move.");
                     }
@@ -143,15 +142,13 @@ public class Board {
                                 }
                             }
                             if(checkKing(pos)){
-                                int intdecimal = Integer.parseInt(Utility.toDecimalString(bitboard3));
+                                int intdecimal = bitboard3;
                                 int clear = Utility.clearBit(intdecimal, pos);
-                                int set = Utility.setBit(clear, pos1);
-                                bitboard3 = Utility.toBinaryString(set);
+                                bitboard3 = Utility.setBit(clear, pos1);
                             }
-                            int intdecimal = Integer.parseInt(Utility.toDecimalString(bitboard1));
+                            int intdecimal = bitboard1;
                             int clear = Utility.clearBit(intdecimal, pos);
-                            int set = Utility.setBit(clear, pos1);
-                            bitboard1 = Utility.toBinaryString(set);
+                            bitboard1 = Utility.setBit(clear, pos1);
 
                             potentialKing(pos1);
                             updateGameState();
@@ -263,66 +260,66 @@ public class Board {
             if(Objects.equals(turn, "player1")){
                 if(weirdo){                                                             // if any of the weirdo variables turn out true, we check the piece in the potential "captured" position
                     int num = Utility.bitSubtraction(pos1, 3);                                   // how we check for the piece in the potential "captured" position depends on the specific weirdo variable that is true, as different numbers/methods are used
-                    char check = bitboard2.charAt(Utility.bitSubtraction(31, num));
-                    capture = (check == '1');                                           //  if there is a piece in that potential "captured" position, and it belongs to the other player, then the capture variable returns true, meaning a capture can be made
+                    int check = Utility.getBit(bitboard2, num);
+                    capture = (check == 1);                                           //  if there is a piece in that potential "captured" position, and it belongs to the other player, then the capture variable returns true, meaning a capture can be made
                 }
                 else if(weirdo1){
                     int num = Utility.bitSubtraction(pos1, 4);
-                    char check = bitboard2.charAt(Utility.bitSubtraction(31, num));
-                    capture = (check == '1');
+                    int check = Utility.getBit(bitboard2, num);
+                    capture = (check == 1);
                 }
                 else if(weirdo2){
                     int num = Utility.bitSubtraction(pos1, 5);
-                    char check = bitboard2.charAt(Utility.bitSubtraction(31, num));
-                    capture = (check == '1');
+                    int check = Utility.getBit(bitboard2, num);
+                    capture = (check == 1);
                 }
                 else if(weirdo3){
                     int num = Utility.bitAddition(pos1, 3);
-                    char check = bitboard2.charAt(Utility.bitSubtraction(31, num));
-                    capture = (check == '1');
+                    int check = Utility.getBit(bitboard2, num);
+                    capture = (check == 1);
                 }
                 else if(weirdo4){
                     int num = Utility.bitAddition(pos1, 4);
-                    char check = bitboard2.charAt(Utility.bitSubtraction(31, num));
-                    capture = (check == '1');
+                    int check = Utility.getBit(bitboard2, num);
+                    capture = (check == 1);
                 }
                 else if(weirdo5){
                     int num = Utility.bitAddition(pos1, 5);
-                    char check = bitboard2.charAt(Utility.bitSubtraction(31, num));
-                    capture = (check == '1');
+                    int check = Utility.getBit(bitboard2, num);
+                    capture = (check == 1);
 
                 }
             }
             else{                                                                               // same stuff but for player2's kings
                 if(weirdo){
                     int num = Utility.bitSubtraction(pos1, 3);
-                    char check = bitboard1.charAt(Utility.bitSubtraction(31, num));
-                    capture = (check == '1');
+                    int check = Utility.getBit(bitboard1, num);
+                    capture = (check == 1);
                 }
                 else if(weirdo1){
                     int num = Utility.bitSubtraction(pos1, 4);
-                    char check = bitboard1.charAt(Utility.bitSubtraction(31, num));
-                    capture = (check == '1');
+                    int check = Utility.getBit(bitboard1, num);
+                    capture = (check == 1);
                 }
                 else if(weirdo2){
                     int num = Utility.bitSubtraction(pos1, 5);
-                    char check = bitboard1.charAt(Utility.bitSubtraction(31, num));           // same exact code except we're always checking if the piece in the potential "captured" positions belongs to player1
-                    capture = (check == '1');
+                    int check = Utility.getBit(bitboard1, num);           // same exact code except we're always checking if the piece in the potential "captured" positions belongs to player1
+                    capture = (check == 1);
                 }
                 else if(weirdo3){
                     int num = Utility.bitAddition(pos1, 3);
-                    char check = bitboard1.charAt(Utility.bitSubtraction(31, num));
-                    capture = (check == '1');
+                    int check = Utility.getBit(bitboard1, num);
+                    capture = (check == 1);
                 }
                 else if(weirdo4){
                     int num = Utility.bitAddition(pos1, 4);
-                    char check = bitboard1.charAt(Utility.bitSubtraction(31, num));
-                    capture = (check == '1');
+                    int check = Utility.getBit(bitboard1, num);
+                    capture = (check == 1);
                 }
                 else if(weirdo5){
                     int num = Utility.bitAddition(pos1, 5);
-                    char check = bitboard1.charAt(Utility.bitSubtraction(31, num));
-                    capture = (check == '1');
+                    int check = Utility.getBit(bitboard1, num);
+                    capture = (check == 1);
 
                 }
             }
@@ -330,35 +327,35 @@ public class Board {
         else if(Objects.equals(turn, "player1")){                                       // if the moving piece isn't a king, then we check if it's player1's turn
             if(weirdo){
                 int num = Utility.bitSubtraction(pos1, 3);
-                char check = bitboard2.charAt(Utility.bitSubtraction(31, num));
-                capture = (check == '1');
+                int check = Utility.getBit(bitboard2, num);
+                capture = (check == 1);
             }
             else if (weirdo1){
                 int num = Utility.bitSubtraction(pos1, 4);
-                char check = bitboard2.charAt(Utility.bitSubtraction(31, num));        // normal pieces have fewer capture possibilities because they can only move in one direction, so not much here
-                capture = (check == '1');
+                int check = Utility.getBit(bitboard2, num);        // normal pieces have fewer capture possibilities because they can only move in one direction, so not much here
+                capture = (check == 1);
             }
             else if(weirdo2){
                 int num = Utility.bitSubtraction(pos1, 5);
-                char check = bitboard2.charAt(Utility.bitSubtraction(31, num));
-                capture = (check == '1');
+                int check = Utility.getBit(bitboard2, num);
+                capture = (check == 1);
             }
         }
         else{                                                                          // finally, player2
             if(weirdo3){
                 int num = Utility.bitAddition(pos1, 3);
-                char check = bitboard1.charAt(Utility.bitSubtraction(31, num));
-                capture = (check == '1');
+                int check = Utility.getBit(bitboard1, num);
+                capture = (check == 1);
             }
             else if(weirdo4){
                 int num = Utility.bitAddition(pos1, 4);
-                char check = bitboard1.charAt(Utility.bitSubtraction(31, num));     // just like player1's capture possibilities, there aren't that many
-                capture = (check == '1');
+                int check = Utility.getBit(bitboard1, num);     // just like player1's capture possibilities, there aren't that many
+                capture = (check == 1);
             }
             else if(weirdo5){
                 int num = Utility.bitAddition(pos1, 5);
-                char check = bitboard1.charAt(Utility.bitSubtraction(31, num));
-                capture = (check == '1');
+                int check = Utility.getBit(bitboard1, num);
+                capture = (check == 1);
 
             }
         }
@@ -412,9 +409,8 @@ public class Board {
                     sub = 5;
                 }
                 int pos3 = Utility.bitAddition(pos1, sub);                                        // once sub is set, it is implemented in the "clearing bit" process, which is similar to the process in the movePiece method, the difference being we're not setting bits, only clearing
-                int intdecimal = Integer.parseInt(Utility.toDecimalString(bitboard2));
-                int clear = Utility.clearBit(intdecimal, pos3);
-                bitboard2 = Utility.toBinaryString(clear);                            // the opponent's bitboard is modified
+                int intdecimal = bitboard2;
+                bitboard2 = Utility.clearBit(intdecimal, pos3);                            // the opponent's bitboard is modified
                 updateGameState();                         // once the capture is finished, the game's state is updated
             }
             else{                        // same stuff but for player2's kings
@@ -437,9 +433,8 @@ public class Board {
                     sub = 5;
                 }
                 int pos3 = Utility.bitAddition(pos1, sub);
-                int intdecimal = Integer.parseInt(Utility.toDecimalString(bitboard1));
-                int clear = Utility.clearBit(intdecimal, pos3);
-                bitboard1 = Utility.toBinaryString(clear);
+                int intdecimal = bitboard1;
+                bitboard1 = Utility.clearBit(intdecimal, pos3);
                 updateGameState();
             }
         }
@@ -454,9 +449,8 @@ public class Board {
                 sub = 5;
             }
             int pos3 = Utility.bitSubtraction(pos1, sub);
-            int intdecimal = Integer.parseInt(Utility.toDecimalString(bitboard2));
-            int clear = Utility.clearBit(intdecimal, pos3);
-            bitboard2 = Utility.toBinaryString(clear);
+            int intdecimal = bitboard2;
+            bitboard2 = Utility.clearBit(intdecimal, pos3);
             updateGameState();
         }
         else{                                // player2's capture
@@ -470,37 +464,36 @@ public class Board {
                sub = 5;
             }
             int pos3 = Utility.bitAddition(pos1, sub);
-            int intdecimal = Integer.parseInt(Utility.toDecimalString(bitboard1));
-            int clear = Utility.clearBit(intdecimal, pos3);
-            bitboard1 = Utility.toBinaryString(clear);
+            int intdecimal = bitboard1;
+            bitboard1 = Utility.clearBit(intdecimal, pos3);
             updateGameState();
         }
     }
     public void potentialKing (int pos1){                     // this method turns a normal piece into a king once it reaches its opponent's back-line
         if (Objects.equals(turn, "player1")){
             if(pos1 == 28 || pos1 == 29 || pos1 == 30 || pos1 == 31){                    // these are player2's back-line positions, so if that's where player1's piece is heading (checked with pos1, the destination position value) then it will become king
-                int intdecimal = Integer.parseInt(Utility.toDecimalString(bitboard3));
+                int intdecimal = bitboard3;
                 int set = Utility.setBit(intdecimal, pos1);                                  // modifying the bit position in the king bitboard to distinguish and keep track of king pieces
-                bitboard3 = Utility.toBinaryString(set);
+                bitboard3 = set;
             }
         }
         else{
             if(pos1 == 0 || pos1 == 1 || pos1 == 2 || pos1 == 3){                      // these are player1's back-line positions, so if that's where player2's piece is heading (checked with pos1, the destination position value) then it will become king
-                int intdecimal = Integer.parseInt(Utility.toDecimalString(bitboard3));
+                int intdecimal = bitboard3;
                 int set = Utility.setBit(intdecimal, pos1);                                    // modifying the bit position in the king bitboard to distinguish and keep track of king pieces
-                bitboard3 = Utility.toBinaryString(set);
+                bitboard3 = set;
             }
         }
     }
     public boolean checkKing (int pos){                  // this method checks if a piece is a king piece, it's used a lot in the code above
         boolean isKing;                                      // variable isKing determines if the piece is a king or not
-        char check1;                                   // variable check1 will hold the bit in the position from either player 1 or player 2's bitboard
-        char check2 = bitboard3.charAt(31 - pos);         // variable check2 holds the bit in the same position on the king's bitboard
+        int check1;                                   // variable check1 will hold the bit in the position from either player 1 or player 2's bitboard
+        int check2 = Utility.getBit(bitboard3, pos);         // variable check2 holds the bit in the same position on the king's bitboard
         if (Objects.equals(turn, "player1")){
-            check1 = bitboard1.charAt(31 - pos);              // getting bit (player 1)
+            check1 = Utility.getBit(bitboard1, pos);              // getting bit (player 1)
         }
         else{
-            check1 = bitboard2.charAt(31 - pos);           // getting bit (player 2)
+            check1 = Utility.getBit(bitboard2, pos);           // getting bit (player 2)
         }
         isKing = (check1 == check2);    // if the bit is the same value (1) on both player 1 or player 2's bitboard and the king bitboard then that means the piece in question is a king
         return isKing;
@@ -520,9 +513,9 @@ public class Board {
                     board[i][j] = ' ';
                 }
                 else{                                               // when num is an odd number, it will use the bitboards to put down either a 1 or 0 in that array index, meaning it is a playable space
-                    char check1 = bitboard1.charAt(where);
-                    char check2 = bitboard2.charAt(where);
-                    if(check1 == '0' & check2 == '0'){            // if the bit values in both bitboards is 0 then that means neither player has a piece in that space, so a 0 will go in the array index
+                    int check1 = Utility.getBit(bitboard1, 31 - where);
+                    int check2 = Utility.getBit(bitboard2, 31 - where);
+                    if(check1 == 0 & check2 == 0){            // if the bit values in both bitboards is 0 then that means neither player has a piece in that space, so a 0 will go in the array index
                         board[i][j] = '0';
                     }
                     else{
@@ -533,11 +526,11 @@ public class Board {
                 num = Utility.bitAddition(num, 1);              // num will increase by 1 to continue the even/odd pattern
             }
         }
-        if (Objects.equals(bitboard1, "00000000000000000000000000000000")){                      // these if statements check for game ending conditions
+        if (bitboard1 == 0){                      // these if statements check for game ending conditions
             System.out.println("All of Player 1's pieces have been captured. Player 2 wins!");      // if either player's bitboard loses all their 1's (pieces) then the other player wins
             finished = true;
         }
-        else if(Objects.equals(bitboard2, "00000000000000000000000000000000")){
+        else if(bitboard2 == 0){
             System.out.println("All of Player 2's pieces have been captured. Player 1 wins!");
             finished = true;                                                                             // when someone wins the game, the finished variable becomes true, ending the game
         }
@@ -545,9 +538,9 @@ public class Board {
     public String printBoard(){                                                                    // this method prints the actual board visual
         StringBuilder line = new StringBuilder("     0   1   2   3   4   5   6   7");       // line object holds all the content of the board
         System.out.println();
-        System.out.println("PLAYER 1 BITBOARD: "+bitboard1);
-        System.out.println("PLAYER 2 BITBOARD: "+bitboard2);
-        System.out.println("KING BITBOARD: "+bitboard3);
+        System.out.println("PLAYER 1 BITBOARD: "+Utility.toBinaryString(bitboard1));
+        System.out.println("PLAYER 2 BITBOARD: "+Utility.toBinaryString(bitboard2));
+        System.out.println("KING BITBOARD: "+Utility.toBinaryString(bitboard3));
         System.out.println();
         for(int i=0;i<8;i++) {
             line.append("\n   ---------------------------------\n");
